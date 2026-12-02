@@ -44,8 +44,13 @@ impl Distribution {
         Self { withheld }
     }
     /// This build's distribution.
+    ///
+    /// Product telemetry, session-trace upload, and crash/error reporting are
+    /// withheld. A withheld capability stays off whatever config, requirements,
+    /// remote settings, or the environment say (see `Distribution::allows`),
+    /// so `/v1/settings` cannot re-enable telemetry for this build.
     pub const fn current() -> Self {
-        Self::STOCK
+        Self::withholding(&[Capability::Telemetry, Capability::ErrorReporting])
     }
     pub const fn allows(self, capability: Capability) -> bool {
         self.withheld & capability.bit() == 0

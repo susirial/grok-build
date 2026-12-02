@@ -20,8 +20,20 @@ fn a_distribution_withholds_exactly_what_it_names() {
     }
 }
 #[test]
-fn a_default_build_is_stock() {
-    assert_eq!(Distribution::STOCK, Distribution::current());
+fn a_default_build_withholds_telemetry_and_error_reporting() {
+    let current = Distribution::current();
+    assert!(!current.allows(Capability::Telemetry));
+    assert!(!current.allows(Capability::ErrorReporting));
+    // Everything else stays allowed — notably RemoteFetch, so the model catalog
+    // and settings fetches keep working in this build.
+    for capability in Capability::iter() {
+        if !matches!(
+            capability,
+            Capability::Telemetry | Capability::ErrorReporting
+        ) {
+            assert!(current.allows(capability), "{capability:?}");
+        }
+    }
 }
 #[test]
 fn only_a_withheld_capability_that_a_surface_offers_has_a_refusal() {
