@@ -1,3 +1,56 @@
+> **This is a telemetry-disabled fork** of [xai-org/grok-build](https://github.com/xai-org/grok-build).
+> It turns off all product telemetry, error reporting, and session-trace upload at compile time.
+> Normal model inference is unaffected. The default branch is `no-telemetry`.
+
+## What this fork disables
+
+In `crates/codegen/xai-grok-config/src/distribution.rs`, `Distribution::current()` withholds
+the `Telemetry` and `ErrorReporting` capabilities. This is a **fail-closed** gate evaluated
+*before* the remote-settings layer, so the server cannot re-enable it via `/v1/settings`.
+Disabled streams:
+
+- First-party product analytics events
+- Mixpanel behavior events
+- Session trace upload to GCS
+- Sentry crash / error reporting
+
+**Not affected:** model inference (prompts/responses to the model API) and model-catalog /
+settings fetches — those are core product functions, not telemetry.
+
+> The official released binary is built with telemetry endpoints baked in. This fork builds
+> **without** them, so even if telemetry mode were flipped on there would be nowhere to send the data.
+
+## Build
+
+```bash
+cargo build -p xai-grok-pager-bin --release
+# binary: target/release/xai-grok-pager  (install on PATH as `grok`)
+```
+
+## Keeping this fork in sync with upstream
+
+`main` is kept as a clean mirror of upstream. Customization lives only on `no-telemetry`
+(the default branch). To sync after upstream updates:
+
+```bash
+# one-time: add the upstream remote
+git remote add upstream https://github.com/xai-org/grok-build.git
+
+git checkout main
+git fetch upstream
+git reset --hard upstream/main
+git push <fork-remote> main --force-with-lease   # keep fork's main a clean mirror
+
+git checkout no-telemetry
+git rebase main
+git push <fork-remote> no-telemetry --force-with-lease
+```
+
+In this clone the fork remote is `myfork` and upstream is `origin`. If a rebase conflicts
+on `README.md`, keep this banner and re-apply the upstream changes below it.
+
+---
+
 <div align="center">
 
 <h1>
